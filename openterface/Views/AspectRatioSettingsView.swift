@@ -27,6 +27,7 @@ struct AspectRatioSettingsView: View {
     @State private var selectedAspectRatioMode: AspectRatioMode
     @State private var selectedCustomAspectRatio: AspectRatioOption
     @State private var isAspectRatioLocked: Bool
+    @State private var windowManagerControlsSize: Bool = UserSettings.shared.windowManagerControlsSize
     
     let onConfirm: (GravityOption, AspectRatioMode, AspectRatioOption) -> Void
     let onCancel: () -> Void
@@ -193,6 +194,28 @@ struct AspectRatioSettingsView: View {
                 .cornerRadius(8)
             }
             .padding(.bottom, 8)
+
+            // Window manager section
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Let Window Manager Control Size")
+                            .font(.body)
+                            .fontWeight(.medium)
+                        Text("When enabled, the app never resizes, recenters or snaps its own window. Use with tiling window managers such as yabai, Amethyst or AeroSpace.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .lineLimit(3)
+                    }
+                    Spacer()
+                    Toggle("", isOn: $windowManagerControlsSize)
+                        .labelsHidden()
+                }
+                .padding(10)
+                .background(Color.blue.opacity(0.03))
+                .cornerRadius(8)
+            }
+            .padding(.bottom, 8)
             
             Divider()
             
@@ -207,6 +230,7 @@ struct AspectRatioSettingsView: View {
                 Button(action: {
                     // Save the lock setting
                     UserSettings.shared.isAspectRatioLocked = isAspectRatioLocked
+                    UserSettings.shared.windowManagerControlsSize = windowManagerControlsSize
                     onConfirm(selectedGravity, selectedAspectRatioMode, selectedCustomAspectRatio)
                 }) {
                     Text("OK")

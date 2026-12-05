@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             height: hasValidHeight ? proposedSize.height : currentSize.height
         )
 
-        guard UserSettings.shared.isAspectRatioLocked else {
+        guard UserSettings.shared.isAspectRatioLocked, !UserSettings.shared.windowManagerControlsSize else {
             return baseSize
         }
 
@@ -917,7 +917,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     /// Apply/remove native macOS content aspect ratio lock.
     private func refreshNativeAspectRatioLock(for window: NSWindow, constrainedFrameSize: NSSize? = nil) {
-        guard UserSettings.shared.isAspectRatioLocked else {
+        guard UserSettings.shared.isAspectRatioLocked, !UserSettings.shared.windowManagerControlsSize else {
             window.contentAspectRatio = .zero
             logResizeEvent("refreshAspect unlocked", window: window)
             return
@@ -960,7 +960,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func windowWillStartLiveResize(_ notification: Notification) {
         stopMouseMonitor()
         if let window = notification.object as? NSWindow {
-            shouldRestoreAspectRatioAfterLiveResize = UserSettings.shared.isAspectRatioLocked
+            shouldRestoreAspectRatioAfterLiveResize = UserSettings.shared.isAspectRatioLocked && !UserSettings.shared.windowManagerControlsSize
             liveResizeAxis = nil
             logResizeEvent("windowWillStartLiveResize", window: window)
         }
@@ -1010,6 +1010,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     // Handle window moving between screens
     func windowDidChangeScreen(_ notification: Notification) {
+        guard !UserSettings.shared.windowManagerControlsSize else { return }
         guard let window = notification.object as? NSWindow,
               let screen = window.screen else { return }
         
@@ -1191,6 +1192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     
     // Handle window size update request
     @objc func handleWindowSizeUpdateRequest(_ notification: Notification) {
+        guard !UserSettings.shared.windowManagerControlsSize else { return }
         if let window = NSApplication.shared.mainWindow {
             updateWindowSize(window: window)
         }
@@ -1198,6 +1200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     
     // Handle video ready notification
     @objc func handleVideoReady(_ notification: Notification) {
+        guard !UserSettings.shared.windowManagerControlsSize else { return }
         if let window = NSApplication.shared.mainWindow {
             updateWindowSize(window: window)
         }

@@ -348,6 +348,7 @@ Schema:
         
         // Load aspect ratio lock setting from UserDefaults
         self.isAspectRatioLocked = UserDefaults.standard.object(forKey: "isAspectRatioLocked") as? Bool ?? true
+        self.windowManagerControlsSize = UserDefaults.standard.bool(forKey: "windowManagerControlsSize")
 
         // Load chat settings from UserDefaults
         self.isChatWindowVisible = UserDefaults.standard.object(forKey: "isChatWindowVisible") as? Bool ?? false
@@ -612,6 +613,15 @@ Schema:
         }
     }
     
+    // When true, the app never resizes/recenters its own window (video changes,
+    // screen changes) and drops the aspect lock, so an external window manager
+    // (yabai, Amethyst, AeroSpace, Rectangle, ...) fully controls the frame.
+    @Published var windowManagerControlsSize: Bool {
+        didSet {
+            UserDefaults.standard.set(windowManagerControlsSize, forKey: "windowManagerControlsSize")
+        }
+    }
+
     // Whether to show HID resolution change alert
     @Published var doNotShowHidResolutionAlert: Bool = false
     
